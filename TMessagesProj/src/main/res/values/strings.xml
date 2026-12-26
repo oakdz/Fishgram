@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="AppName">Telegram</string>
-    <string name="AppNameBeta">Telegram Beta</string>
+    <string name="AppName">Fishgram</string>
+    <string name="AppNameBeta">Fishgram Beta</string>
     <string name="LanguageName">English</string>
     <string name="English">English</string>
     <string name="LanguageNameInEnglish">English</string>
@@ -12175,4 +12175,25 @@
     <string name="AdsInfoCompactLaunchTitle">Easy to Launch</string>
     <string name="AdsInfoCompactLaunchText">Anyone can launch ads — even with minimal budgets.</string>
     <string name="AdsInfoCompactButton">Launch your Ad</string>
+
+    <!-- Fishgram: local-only donations -->
+    <string name="FishLocalDonations">Local donations</string>
+    <string name="FishLocalGifts">Local gifts</string>
+    <string name="FishLocalHint">Pretend gifts, saved only on this phone. No real money or Telegram Stars are used, and nobody is notified.</string>
+    <string name="FishWallet">Pretend wallet</string>
+    <string name="FishBalance">Coins</string>
+    <string name="FishBalanceIs">Your pretend coins: %1$s</string>
+    <string name="FishAddCoins">Add %1$s coins</string>
+    <string name="FishUnlimited">Unlimited coins</string>
+    <string name="FishShowInProfiles">Show in profiles</string>
+    <string name="FishTop">Top supported</string>
+    <string name="FishReset">Reset local donations</string>
+    <string name="FishResetText">This deletes your local gift history and sets your coins back to the start.</string>
+    <string name="FishSendGift">Send a local gift</string>
+    <string name="FishGiftFor">Local gift for %1$s</string>
+    <string name="FishSendFor">Send %1$s for %2$s coins</string>
+    <string name="FishNoteHint">Add a note</string>
+    <string name="FishHistory">History</string>
+    <string name="FishRemove">Remove this gift?</string>
+    <string name="FishSupport">Support the developer</string>
 </resources>

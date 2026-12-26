@@ -162,6 +162,22 @@ android {
 
         multiDexEnabled true
 
+        // Telegram API credentials, from local.properties or the environment.
+        def telegramAppId = getProps("APP_ID") ?: System.getenv("APP_ID")
+        def telegramAppHash = getProps("API_HASH") ?: System.getenv("API_HASH")
+        if (!telegramAppId || !telegramAppHash) {
+            throw new GradleException("Set APP_ID and API_HASH in local.properties (get them at https://my.telegram.org)")
+        }
+        buildConfigField "int", "APP_ID", telegramAppId.trim()
+        buildConfigField "String", "APP_HASH", "\"" + telegramAppHash.trim() + "\""
+
+        // -Pabis=arm64-v8a builds the native code for one kind of phone only.
+        if (project.hasProperty('abis')) {
+            ndk {
+                abiFilters(*project.property('abis').split(','))
+            }
+        }
+
         externalNativeBuild {
             cmake {
                 version '3.22.1'

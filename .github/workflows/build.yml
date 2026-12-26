@@ -1,0 +1,89 @@
+name: Build APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      abi:
+        description: Phone type (almost every recent phone is arm64-v8a)
+        type: choice
+        default: arm64-v8a
+        options: [arm64-v8a, armeabi-v7a]
+  push:
+    branches: [fishgram]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    env:
+      KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+      ABI: ${{ inputs.abi || 'arm64-v8a' }}
+    steps:
+      - name: Check Telegram API credentials
+        env:
+          APP_ID: ${{ secrets.APP_ID }}
+          API_HASH: ${{ secrets.API_HASH }}
+        run: |
+          if [ -n "$APP_ID" ] && [ -n "$API_HASH" ]; then
+            {
+              echo "APP_ID=$APP_ID"
+              echo "API_HASH=$API_HASH"
+              echo "APK_NAME=fishgram-$ABI"
+            } >> "$GITHUB_ENV"
+          else
+            # Still compile, so build errors show up early. This APK cannot log in.
+            echo "::warning::APP_ID and API_HASH secrets are missing: this is a compile test that cannot log in"
+            {
+              echo "APP_ID=1"
+              echo "API_HASH=missing"
+              echo "APK_NAME=compile-test-no-login-$ABI"
+            } >> "$GITHUB_ENV"
+          fi
+      - name: Free disk space and add swap
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          sudo fallocate -l 10G /fishswap && sudo chmod 600 /fishswap
+          sudo mkswap /fishswap && sudo swapon /fishswap
+          df -h /
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Install Android packages
+        run: |
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          (yes || true) | "$SDK" --licenses > /dev/null
+          "$SDK" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
+          sudo apt-get update -qq && sudo apt-get install -y -qq nasm
+      - name: Restore signing key
+        if: env.KEYSTORE_B64 != ''
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > TMessagesProj/config/release.keystore
+          mkdir -p ~/.gradle
+          {
+            echo "RELEASE_STORE_PASSWORD=$KEYSTORE_PASSWORD"
+            echo "RELEASE_KEY_ALIAS=$KEY_ALIAS"
+            echo "RELEASE_KEY_PASSWORD=$KEY_PASSWORD"
+          } >> ~/.gradle/gradle.properties
+      - name: Build
+        run: bash ./gradlew :TMessagesProj_AppStandalone:assembleAfatStandalone "-Pabis=$ABI" --no-daemon --stacktrace
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.APK_NAME }}
+          path: TMessagesProj_AppStandalone/build/outputs/apk/afat/standalone/*.apk
+          if-no-files-found: error

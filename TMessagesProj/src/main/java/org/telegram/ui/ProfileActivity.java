@@ -132,6 +132,9 @@ import androidx.viewpager.widget.PagerAdapter;
 import androidx.viewpager.widget.ViewPager;
 
 import org.telegram.PhoneFormat.PhoneFormat;
+import org.telegram.fishgram.LocalDonations;
+import org.telegram.fishgram.LocalDonationsActivity;
+import org.telegram.fishgram.LocalGiftSheet;
 import org.telegram.messenger.AccountInstance;
 import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.ApplicationLoader;
@@ -707,6 +710,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
     private int unofficialSecurityRiskRow;
     private int unofficialSecurityRiskDividerRow;
 
+    private int localGiftsRow;
+    private int localGiftsDividerRow;
     private int linkedCommunityRow;
     private int linkedCommunityDividerRow;
 
@@ -5034,6 +5039,17 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 presentFragment(new TONIntroActivity());
             } else if (position == businessRow) {
                 presentFragment(new PremiumPreviewFragment(PremiumPreviewFragment.FEATURES_BUSINESS, "settings"));
+            } else if (position == localGiftsRow) {
+                final long peerId = userId != 0 ? userId : -chatId;
+                if (LocalDonations.hasAny(currentAccount, peerId)) {
+                    presentFragment(new LocalDonationsActivity(peerId));
+                } else {
+                    LocalGiftSheet.show(ProfileActivity.this, peerId, () -> {
+                        if (listAdapter != null && localGiftsRow != -1) {
+                            listAdapter.notifyItemChanged(localGiftsRow);
+                        }
+                    });
+                }
             } else if (position == premiumGiftingRow) {
                 GiftRecipientSheet.open(BirthdayController.getInstance(currentAccount).getState());
             } else if (position == botPermissionLocation) {
@@ -11547,6 +11563,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
         botPermissionsDivider = -1;
         unofficialSecurityRiskRow = -1;
         unofficialSecurityRiskDividerRow = -1;
+        localGiftsRow = -1;
+        localGiftsDividerRow = -1;
         linkedCommunityRow = -1;
         linkedCommunityDividerRow = -1;
 
@@ -11785,6 +11803,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 infoEndRow = rowCount - 1;
                 infoSectionRow = rowCount++;
 
+                if (user != null && !UserObject.isUserSelf(user) && LocalDonations.isEnabled()) {
+                    localGiftsRow = rowCount++;
+                    localGiftsDividerRow = rowCount++;
+                }
+
                 if (user != null && user.linked_community_id != 0) {
                     linkedCommunityRow = rowCount++;
                     linkedCommunityDividerRow = rowCount++;
@@ -11941,6 +11964,11 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             }
             if (rowCount > 0) {
                 infoSectionRow = rowCount++;
+            }
+
+            if (!isTopic && LocalDonations.isEnabled()) {
+                localGiftsRow = rowCount++;
+                localGiftsDividerRow = rowCount++;
             }
 
             if (currentChat != null && currentChat.linked_community_id != 0) {
@@ -14760,6 +14788,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                     } else if (position == businessRow) {
                         textCell.setTextAndIcon(LocaleController.getString(R.string.TelegramBusiness), R.drawable.menu_shop, true);
                         textCell.setImageLeft(23);
+                    } else if (position == localGiftsRow) {
+                        textCell.setTextAndValueAndIcon(LocaleController.getString(R.string.FishLocalGifts), LocalDonations.profileSummary(currentAccount, userId != 0 ? userId : -chatId), R.drawable.menu_gift, false);
                     } else if (position == premiumGiftingRow) {
                         textCell.setTextAndIcon(LocaleController.getString(R.string.SendAGift), R.drawable.menu_gift, false);
                         textCell.setImageLeft(23);
@@ -15239,7 +15269,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 return VIEW_TYPE_NOTIFICATIONS_CHECK;
             } else if (position == notificationsSimpleRow) {
                 return VIEW_TYPE_NOTIFICATIONS_CHECK_SIMPLE;
-            } else if (position == lastSectionRow || position == membersSectionRow || position == linkedCommunityDividerRow ||
+            } else if (position == lastSectionRow || position == membersSectionRow || position == linkedCommunityDividerRow || position == localGiftsDividerRow ||
                     position == secretSettingsSectionRow || position == settingsSectionRow || position == devicesSectionRow ||
                     position == helpSectionCell || position == setAvatarSectionRow || position == passwordSuggestionSectionRow ||
                     position == phoneSuggestionSectionRow || position == premiumSectionsRow || position == reportDividerRow || position == inviteToBotDividerRow ||
@@ -15279,6 +15309,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 return VIEW_TYPE_SHADOW_TEXT;
             } else if (position == unofficialSecurityRiskRow) {
                 return VIEW_TYPE_TEXT2;
+            } else if (position == localGiftsRow) {
+                return VIEW_TYPE_TEXT;
             } else if (position == linkedCommunityRow) {
                 return VIEW_TYPE_LINKED_COMMUNITY;
             } else if (position == affiliateRow) {
@@ -16635,6 +16667,8 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
             put(++pointer, botPermissionsDivider, sparseIntArray);
             put(++pointer, channelDividerRow, sparseIntArray);
             put(++pointer, unofficialSecurityRiskDividerRow, sparseIntArray);
+            put(++pointer, localGiftsRow, sparseIntArray);
+            put(++pointer, localGiftsDividerRow, sparseIntArray);
             put(++pointer, linkedCommunityRow, sparseIntArray);
             put(++pointer, linkedCommunityDividerRow, sparseIntArray);
         }

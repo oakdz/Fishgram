@@ -105,7 +105,7 @@ android {
     productFlavors {
         afat {
             ndk {
-                abiFilters "armeabi-v7a", "arm64-v8a", "x86", "x86_64"
+                abiFilters(*(project.findProperty('abis') ?: 'armeabi-v7a,arm64-v8a,x86,x86_64').split(','))
             }
             sourceSets.standalone {
                 manifest.srcFile '../TMessagesProj/config/release/AndroidManifest_standalone.xml'
