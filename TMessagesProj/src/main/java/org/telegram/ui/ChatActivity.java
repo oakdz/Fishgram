@@ -1731,6 +1731,7 @@ public class ChatActivity extends BaseFragment implements
     private final static int charge_fee = 72;
 
     private final static int chat_menu_topic_create = 73;
+    private final static int fishgram_donate = 76;
     private final static int chat_menu_topics_panel = 75;
 
     private final static int id_chat_compose_panel = 1000;
@@ -4082,6 +4083,8 @@ public class ChatActivity extends BaseFragment implements
                     getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of("/help", dialog_id, null, null, null, false, null, null, null, true, 0, 0, null, false));
                 } else if (id == bot_settings) {
                     getSendMessagesHelper().sendMessage(SendMessagesHelper.SendMessageParams.of("/settings", dialog_id, null, null, null, false, null, null, null, true, 0, 0, null, false));
+                } else if (id == fishgram_donate) {
+                    org.telegram.fishgram.LocalGiftSheet.show(ChatActivity.this, getDialogId(), null);
                 } else if (id == search) {
                     openSearchWithText(isSupportedTags() ? "" : null);
                 } else if (id == translate) {
@@ -4489,6 +4492,10 @@ public class ChatActivity extends BaseFragment implements
                 }
             }
 
+            if (chatMode == 0 && currentEncryptedChat == null && org.telegram.fishgram.LocalDonations.isEnabled()
+                && (currentChat != null && !isTopic || currentUser != null && !UserObject.isUserSelf(currentUser) && !UserObject.isReplyUser(currentUser))) {
+                headerItem.lazilyAddSubItem(fishgram_donate, R.drawable.menu_gift, LocaleController.getString(R.string.FishDonate));
+            }
             if (searchItem != null) {
                 headerItem.lazilyAddSubItem(search, R.drawable.msg_search, LocaleController.getString(R.string.Search));
             }

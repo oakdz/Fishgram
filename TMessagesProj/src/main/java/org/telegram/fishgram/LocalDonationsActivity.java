@@ -18,6 +18,7 @@ import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalFragment;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 
 /** Settings > Local donations. With a peerId it shows the history of that one profile instead. */
@@ -142,11 +143,25 @@ public class LocalDonationsActivity extends UniversalFragment {
             listActions.put(id, () -> confirm(
                 getString(R.string.FishRemove),
                 label + "\n" + LocaleController.formatDateTime(donation.date / 1000, true),
-                () -> LocalDonations.remove(currentAccount, donation.id)
+                () -> {
+                    LocalDonations.remove(currentAccount, donation.id);
+                    removeNotes(peerId, donation);
+                }
             ));
             items.add(UItem.asButton(id, label, Integer.toString(donation.amount)));
         }
         items.add(UItem.asShadow(null));
+    }
+
+    /** Removes the chat notes of those donations that belong to one chat. */
+    private void removeNotes(long chatId, LocalDonations.Donation... donations) {
+        final ArrayList<Integer> ids = new ArrayList<>();
+        for (LocalDonations.Donation donation : donations) {
+            if (donation.peerId == chatId && donation.messageId != 0) {
+                ids.add(donation.messageId);
+            }
+        }
+        LocalChat.delete(currentAccount, chatId, ids);
     }
 
     private void confirm(String title, String message, Runnable action) {
@@ -177,7 +192,16 @@ public class LocalDonationsActivity extends UniversalFragment {
                 LocalDonations.setEnabled(!LocalDonations.isEnabled());
                 break;
             case ID_RESET:
-                confirm(getString(R.string.FishReset), getString(R.string.FishResetText), () -> LocalDonations.reset(currentAccount));
+                confirm(getString(R.string.FishReset), getString(R.string.FishResetText), () -> {
+                    final LocalDonations.Donation[] all = LocalDonations.all(currentAccount).toArray(new LocalDonations.Donation[0]);
+                    LocalDonations.reset(currentAccount);
+                    final HashSet<Long> peers = new HashSet<>();
+                    for (LocalDonations.Donation donation : all) {
+                        if (peers.add(donation.peerId)) {
+                            removeNotes(donation.peerId, all);
+                        }
+                    }
+                });
                 return;
             case ID_SEND:
                 LocalGiftSheet.show(this, peerId, this::update);

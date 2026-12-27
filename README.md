@@ -8,13 +8,19 @@ work as they do there. GPL-2.0, like the original.
 
 Pretend gifts and tips that exist only on your phone:
 
-- **Local gifts** row in the profile of any user, group or channel
-- 8 gifts and 4 tip sizes, with an optional note and confetti
-- **Settings > Local donations**: pretend coins, unlimited mode, top supported list, reset
+- **Donate (local)** in the menu of any chat, and a **Local gifts** row in every profile
+- A note in the chat for each donation, marked as local (not in groups with topics)
+- 8 gifts and 4 tip sizes, or any amount you type, with an optional note and an animation
+- **Settings > Fishgram Settings > Local donations**: pretend coins, unlimited mode, top supported list, reset
 - Bronze / silver / gold tiers at 100 / 1000 / 5000 coins, kept separately for each account
 
 No real money or Telegram Stars are involved, nothing is sent to Telegram, and the other person never sees it.
 The code is in `TMessagesProj/src/main/java/org/telegram/fishgram`. Put real donation links in `FishgramConfig.java`.
+
+### Other settings
+
+**Settings > Fishgram Settings** can also show seconds in message times, hide the Stories bar and hide your own
+phone number on screen.
 
 ### Build on GitHub
 

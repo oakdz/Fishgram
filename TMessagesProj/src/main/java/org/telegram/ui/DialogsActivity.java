@@ -12679,6 +12679,9 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         boolean newVisibility;
         if (communityId != 0) {
             newVisibility = false;
+        } else if (!isArchive() && org.telegram.fishgram.FishgramSettings.hideStoriesBar()) {
+            newVisibility = false;
+            onlySelfStories = false;
         } else if (isArchive()) {
             newVisibility = !getStoriesController().getHiddenList().isEmpty();
         } else {

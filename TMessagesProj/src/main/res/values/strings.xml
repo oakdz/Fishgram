@@ -12195,5 +12195,18 @@
     <string name="FishNoteHint">Add a note</string>
     <string name="FishHistory">History</string>
     <string name="FishRemove">Remove this gift?</string>
+    <string name="FishSettings">Fishgram Settings</string>
+    <string name="FishSettingsInfo">Local donations, look, privacy</string>
+    <string name="FishDonationsInfo">Pretend donations that only you can see. To send one, open a chat, tap the menu and choose Donate (local).</string>
+    <string name="FishDonate">Donate (local)</string>
+    <string name="FishAmountHint">Or type your own amount</string>
+    <string name="FishChatNote">You donated to %1$s: %2$s, %3$s coins</string>
+    <string name="FishChatLocal">Local · only you can see this</string>
+    <string name="FishAppearance">Look and privacy</string>
+    <string name="FishShowSeconds">Seconds in message times</string>
+    <string name="FishHideStories">Hide the Stories bar</string>
+    <string name="FishHidePhone">Hide my phone number</string>
+    <string name="FishHidePhoneInfo">Hides your number on this phone\'s screen, for example in screenshots. Who can see it on Telegram is set in Privacy and Security.</string>
+    <string name="FishSource">Source code</string>
     <string name="FishSupport">Support the developer</string>
 </resources>

@@ -32,7 +32,7 @@ public final class LocalDonations {
         public final String emoji, title;
         public final int price;
 
-        Gift(String emoji, String title, int price) {
+        public Gift(String emoji, String title, int price) {
             this.emoji = emoji;
             this.title = title;
             this.price = price;
@@ -43,8 +43,10 @@ public final class LocalDonations {
         public final long id, peerId, date;
         public final String peerName, emoji, title, note;
         public final int amount;
+        /** Id of the local note in the chat, or 0. */
+        public final int messageId;
 
-        Donation(long id, long peerId, String peerName, String emoji, String title, int amount, String note, long date) {
+        Donation(long id, long peerId, String peerName, String emoji, String title, int amount, String note, long date, int messageId) {
             this.id = id;
             this.peerId = peerId;
             this.peerName = peerName;
@@ -53,6 +55,7 @@ public final class LocalDonations {
             this.amount = amount;
             this.note = note;
             this.date = date;
+            this.messageId = messageId;
         }
     }
 
@@ -66,6 +69,9 @@ public final class LocalDonations {
             this.name = name;
         }
     }
+
+    public static final String TIP_EMOJI = "\uD83E\uDE99";
+    public static final int MAX_TIP = 1_000_000;
 
     public static final long START_BALANCE = 1000;
     public static final long TOP_UP = 1000;
@@ -121,7 +127,17 @@ public final class LocalDonations {
     }
 
     public static void topUp(int account) {
-        prefs().edit().putLong(key(account, "balance"), Math.min(MAX_BALANCE, balance(account) + TOP_UP)).apply();
+        topUp(account, 0);
+    }
+
+    /** Adds enough coins, in steps of TOP_UP, to pay for the given price. */
+    public static void topUp(int account, int price) {
+        prefs().edit().putLong(key(account, "balance"), Math.min(MAX_BALANCE, balance(account) + topUpAmount(account, price))).apply();
+    }
+
+    public static long topUpAmount(int account, int price) {
+        final long missing = Math.max(1, price - balance(account));
+        return (missing + TOP_UP - 1) / TOP_UP * TOP_UP;
     }
 
     public static boolean canAfford(int account, int amount) {
@@ -141,7 +157,7 @@ public final class LocalDonations {
                 final JSONObject o = array.getJSONObject(i);
                 result.add(new Donation(
                     o.getLong("id"), o.getLong("peer"), o.optString("name"), o.optString("emoji"),
-                    o.optString("title"), o.getInt("amount"), o.optString("note"), o.optLong("date")
+                    o.optString("title"), o.getInt("amount"), o.optString("note"), o.optLong("date"), o.optInt("mid")
                 ));
             }
         } catch (JSONException e) {
@@ -161,7 +177,7 @@ public final class LocalDonations {
     }
 
     /** Returns false, changing nothing, when there are not enough coins. */
-    public static boolean send(int account, long peerId, Gift gift, String note) {
+    public static boolean send(int account, long peerId, Gift gift, String note, int messageId) {
         if (!canAfford(account, gift.price)) {
             return false;
         }
@@ -172,7 +188,7 @@ public final class LocalDonations {
         }
         list.add(0, new Donation(
             id, peerId, peerName(account, peerId), gift.emoji, gift.title, gift.price,
-            note == null ? "" : note.trim(), System.currentTimeMillis()
+            note == null ? "" : note.trim(), System.currentTimeMillis(), messageId
         ));
         final SharedPreferences.Editor editor = prefs().edit().putString(key(account, "sent"), toJson(list));
         if (!isUnlimited()) {
@@ -270,7 +286,7 @@ public final class LocalDonations {
             for (Donation d : list) {
                 array.put(new JSONObject()
                     .put("id", d.id).put("peer", d.peerId).put("name", d.peerName).put("emoji", d.emoji)
-                    .put("title", d.title).put("amount", d.amount).put("note", d.note).put("date", d.date));
+                    .put("title", d.title).put("amount", d.amount).put("note", d.note).put("date", d.date).put("mid", d.messageId));
             }
         } catch (JSONException e) {
             FileLog.e(e);

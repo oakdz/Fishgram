@@ -11,5 +11,7 @@ public final class FishgramConfig {
         // {"Ko-fi", "https://ko-fi.com/yourname"},
     };
 
+    public static final String SOURCE_URL = "https://github.com/oakdz/Fishgram";
+
     private FishgramConfig() {}
 }
